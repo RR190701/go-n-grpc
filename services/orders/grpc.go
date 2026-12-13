@@ -1,14 +1,18 @@
 package main
 
 import (
+	"context"
 	"log"
 	"net"
+	"time"
 
 	handler "github.com/RR190701/go-n-grpc.git/services/orders/handler/orders"
 	"github.com/RR190701/go-n-grpc.git/services/orders/service"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
+	"google.golang.org/grpc/peer"
 	"google.golang.org/grpc/reflection"
+	"google.golang.org/grpc/status"
 )
 
 type gRPCServer struct {
@@ -30,7 +34,10 @@ func (s *gRPCServer) Run() error {
 		log.Fatalf("failed to load TLS keys: %v", err)
 	}
 
-	grpcServer := grpc.NewServer(grpc.Creds(creds))
+	grpcServer := grpc.NewServer(
+		grpc.Creds(creds),
+		grpc.UnaryInterceptor(loggingInterceptor),
+	)
 
 	// register our grpc services
 	orderService := service.NewOrderService()
@@ -42,4 +49,21 @@ func (s *gRPCServer) Run() error {
 	log.Println("Starting gRPC server on", s.addr)
 
 	return grpcServer.Serve(lis)
+}
+
+// loggingInterceptor logs every unary gRPC call: who called, which method, how long it took and the result.
+func loggingInterceptor(ctx context.Context, req any, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (any, error) {
+	start := time.Now()
+
+	caller := "unknown"
+	if p, ok := peer.FromContext(ctx); ok {
+		caller = p.Addr.String()
+	}
+
+	resp, err := handler(ctx, req)
+
+	log.Printf("gRPC %s from=%s code=%s duration=%s req={%v}",
+		info.FullMethod, caller, status.Code(err), time.Since(start), req)
+
+	return resp, err
 }

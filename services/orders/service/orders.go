@@ -19,3 +19,6 @@ func (s *OrderService) CreateOrder(ctx context.Context, order *orders.Order) err
 	s.ordersDb = append(s.ordersDb, order)
 	return nil
 }
+func (s *OrderService) GetOrders(ctx context.Context) []*orders.Order {
+	return s.ordersDb
+}
