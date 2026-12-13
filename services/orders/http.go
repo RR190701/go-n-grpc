@@ -25,5 +25,5 @@ func (s *httpServer) Run() error {
 
 	log.Println("Starting server on", s.addr)
 
-	return http.ListenAndServe(s.addr, router)
+	return http.ListenAndServeTLS(s.addr, "certs/server.crt", "certs/server.key", router)
 }

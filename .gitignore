@@ -1,0 +1,19 @@
+# TLS certificates and private keys
+certs/
+*.key
+*.pem
+
+# Environment files
+.env
+.env.*
+
+# Go build output
+/bin/
+*.exe
+*.test
+*.out
+
+# OS / editor files
+.DS_Store
+.vscode/
+.idea/
